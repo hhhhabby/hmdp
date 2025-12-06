@@ -65,19 +65,29 @@ public class BlogController {
 
     @GetMapping("/hot")
     public Result queryHotBlog(@RequestParam(value = "current", defaultValue = "1") Integer current) {
-        // 根据用户查询
-        Page<Blog> page = blogService.query()
-                .orderByDesc("liked")
-                .page(new Page<>(current, SystemConstants.MAX_PAGE_SIZE));
-        // 获取当前页数据
-        List<Blog> records = page.getRecords();
-        // 查询用户
-        records.forEach(blog ->{
-            Long userId = blog.getUserId();
-            User user = userService.getById(userId);
-            blog.setName(user.getNickName());
-            blog.setIcon(user.getIcon());
-        });
-        return Result.ok(records);
+        try {
+            // 根据用户查询
+            Page<Blog> page = blogService.query()
+                    .orderByDesc("liked")
+                    .page(new Page<>(current, SystemConstants.MAX_PAGE_SIZE));
+            // 获取当前页数据
+            List<Blog> records = page.getRecords();
+            // 查询用户并填充展示字段，容错空用户
+            records.forEach(blog -> {
+                Long userId = blog.getUserId();
+                User user = userId != null ? userService.getById(userId) : null;
+                if (user != null) {
+                    blog.setName(user.getNickName());
+                    blog.setIcon(user.getIcon());
+                } else {
+                    blog.setName(blog.getName() == null ? "匿名" : blog.getName());
+                    blog.setIcon(blog.getIcon() == null ? "/imgs/icons/default-icon.png" : blog.getIcon());
+                }
+            });
+            return Result.ok(records);
+        } catch (Exception e) {
+            // 返回友好错误，避免 500 直接中断前端
+            return Result.fail("查询热门笔记失败");
+        }
     }
 }

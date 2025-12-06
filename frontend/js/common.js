@@ -1,5 +1,5 @@
 // let commonURL = "http://192.168.50.115:8081";
-let commonURL = "/api";
+let commonURL = ""; // Use same origin (no /api prefix). Nginx already proxies /shop-type, /shop, /blog, /user, /upload, /voucher to the backend.
 // 设置后台服务地址
 axios.defaults.baseURL = commonURL;
 axios.defaults.timeout = 2000;
@@ -24,7 +24,8 @@ axios.interceptors.response.use(function (response) {
 }, function (error) {
   // 一般是服务端异常或者网络异常
   console.log(error)
-  if(error.response.status == 401){
+  // 先判断 error.response 是否存在，避免运行时报错
+  if (error && error.response && error.response.status == 401) {
     // 未登录，跳转
     setTimeout(() => {
       location.href = "/login.html"
