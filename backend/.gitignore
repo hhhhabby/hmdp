@@ -28,6 +28,10 @@ target/
 build/
 !**/src/main/**/build/
 !**/src/test/**/build/
+/.idea/
+/.gitignore/
+# 忽略 nginx 目录
+nginx-1.18.0/
 
 ### VS Code ###
 .vscode/
